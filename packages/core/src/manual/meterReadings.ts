@@ -28,6 +28,8 @@ export interface MeterReadingIssue {
 export interface MeterValidationOptions {
   /** Ostrzegaj, gdy średnie dobowe zużycie w okresie przekracza medianę tyle razy. Domyślnie 3. */
   jumpFactor?: number;
+  /** Nazwy stref do komunikatów (np. "Szczyt przedpołudniowy"); domyślnie identyfikatory. */
+  zoneNames?: Record<ZoneId, string>;
 }
 
 const DAY = 86_400_000;
@@ -46,12 +48,13 @@ export function validateMeterReadings(
 ): MeterReadingIssue[] {
   const issues: MeterReadingIssue[] = [];
   const jumpFactor = options.jumpFactor ?? 3;
+  const name = (zone: ZoneId) => options.zoneNames?.[zone] ?? zone;
 
   readings.forEach((r, i) => {
     for (const zone of zones) {
       const value = r.importRegisters[zone];
       if (value === undefined || !Number.isFinite(value)) {
-        issues.push({ index: i, zone, severity: "error", code: "missing_zone", message: `Brak stanu licznika dla strefy ${zone}` });
+        issues.push({ index: i, zone, severity: "error", code: "missing_zone", message: `Brak stanu licznika dla strefy „${name(zone)}”` });
       } else if (value < 0) {
         issues.push({ index: i, zone, severity: "error", code: "negative", message: "Stan licznika nie może być ujemny" });
       }
@@ -73,7 +76,7 @@ export function validateMeterReadings(
           zone,
           severity: "error",
           code: "register_decreased",
-          message: `Stan strefy ${zone} zmalał (${a} → ${b}). Pomyłka przy wpisywaniu albo wymiana licznika?`,
+          message: `Stan strefy „${name(zone)}” zmalał (${a} → ${b}). Pomyłka przy wpisywaniu albo wymiana licznika?`,
         });
       }
     }

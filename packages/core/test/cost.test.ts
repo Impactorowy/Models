@@ -127,3 +127,16 @@ describe("przypadki brzegowe", () => {
     expect(r.warnings).toHaveLength(1);
   });
 });
+
+describe("ostrzeżenia o stawkach", () => {
+  it("po polsku dla katalogu, bez ostrzeżenia dla stawek użytkownika", () => {
+    const base = catalog.buildContract("tauron-dystrybucja", "G11");
+    const zoned = classifyReadings(hourly([2026, 1, 5], 24), base.distribution);
+    expect(calculateCost(zoned, base).warnings.join(" ")).toContain("wartości przykładowe");
+
+    const userPrices = catalog.withUserPrices(base.priceList, { validFrom: "2026-01-01", energyRates: { all: 0.5 }, monthlyFees: {} });
+    const warnings = calculateCost(zoned, { ...base, priceList: userPrices }).warnings;
+    expect(warnings).toHaveLength(1); // zostaje tylko ostrzeżenie o dystrybucji
+    expect(warnings[0]).toContain("Stawki dystrybucyjne");
+  });
+});

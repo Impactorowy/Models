@@ -77,3 +77,12 @@ describe("weryfikacja faktury", () => {
     expect(off.differenceGross).toBeCloseTo(40, 2);
   });
 });
+
+describe("komunikaty walidacji", () => {
+  it("używają nazw stref, gdy są podane", () => {
+    const issues = validateMeterReadings([reading(1, 1000, 500, 3000), reading(8, 990, 510, 3010)], zones, {
+      zoneNames: { peak_morning: "Szczyt przedpołudniowy" },
+    });
+    expect(issues[0]!.message).toContain("„Szczyt przedpołudniowy” zmalał (1000 → 990)");
+  });
+});

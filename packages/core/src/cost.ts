@@ -42,6 +42,12 @@ export interface CostOptions {
 
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
+const STATUS_LABELS: Record<string, string> = {
+  example: "wartości przykładowe",
+  unverified: "niezweryfikowane",
+  user: "wpisane przez użytkownika",
+};
+
 /**
  * Wycenia energię według umowy. Nie obejmuje rozliczenia prosumenckiego
  * (energia oddana jest tylko sumowana).
@@ -49,11 +55,12 @@ const round2 = (x: number) => Math.round(x * 100) / 100;
 export function calculateCost(energy: ZonedEnergy[], contract: Contract, options: CostOptions = {}): CostBreakdown {
   const { distribution, priceList } = contract;
   const warnings: string[] = [];
-  if (distribution.status !== "verified") {
-    warnings.push(`Stawki dystrybucyjne „${distribution.name}” nie są zweryfikowane (${distribution.status}).`);
+  // Stawki wpisane przez użytkownika (np. z jego faktury) nie wymagają ostrzeżenia.
+  if (distribution.status !== "verified" && distribution.status !== "user") {
+    warnings.push(`Stawki dystrybucyjne „${distribution.name}”: ${STATUS_LABELS[distribution.status] ?? distribution.status}.`);
   }
-  if (priceList.status !== "verified") {
-    warnings.push(`Ceny energii „${priceList.name}” nie są zweryfikowane (${priceList.status}).`);
+  if (priceList.status !== "verified" && priceList.status !== "user") {
+    warnings.push(`Ceny energii „${priceList.name}”: ${STATUS_LABELS[priceList.status] ?? priceList.status}.`);
   }
 
   const zones = new Map<ZoneId, ZoneCost>();
