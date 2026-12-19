@@ -11,15 +11,18 @@ Działa z różnymi operatorami sieci i sprzedawcami oraz z danymi z różnych
 ```
 packages/
   core/      rdzeń w TypeScripcie: taryfy, strefy, koszty, import danych (bez zależności)
-apps/        (planowane) aplikacja mobilna Expo / React Native
+apps/
+  mobile/    aplikacja Expo (Android, iOS, przeglądarka), dane lokalnie w SQLite
 ```
 
 ## Uruchomienie
 
 ```bash
 npm install
+npm start         # aplikacja (Expo Go na telefonie albo "w" dla przeglądarki)
 npm test          # testy wszystkich pakietów
 npm run typecheck
+npm run lint
 ```
 
-Szczegóły rdzenia: [packages/core/README.md](packages/core/README.md).
+Szczegóły: [rdzeń](packages/core/README.md), [aplikacja](apps/mobile/README.md).
