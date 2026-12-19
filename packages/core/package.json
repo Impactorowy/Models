@@ -1,0 +1,18 @@
+{
+  "name": "@energy-analyzer/core",
+  "version": "0.1.0",
+  "description": "Rdzeń analizy zużycia i kosztów energii: taryfy wielostrefowe (G11/G12/G12w/G13), import danych, odczyty ręczne.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
